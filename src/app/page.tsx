@@ -7,7 +7,7 @@ import * as z from "zod";
 import { BookOpen, Download, HelpCircle, Loader2, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Form,
   FormControl,
@@ -98,7 +98,10 @@ export default function Home() {
   const onChapterSubmit = async (data: ChapterFormValues) => {
     setIsChapterLoading(true);
     setChapterPdfUri(null);
-    const result = await handleChapterExplanationSubmit(data);
+    const result = await handleChapterExplanationSubmit({
+      ...data,
+      gradeLevel: parseInt(data.gradeLevel, 10),
+    });
     if (result.success && result.data) {
       setChapterPdfUri(result.data.pdfDataUri);
     } else {
@@ -112,30 +115,34 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-background p-4 sm:p-6 lg:p-8">
-      <div className="w-full max-w-2xl">
-        <header className="text-center mb-8">
-          <h1 className="font-headline text-4xl sm:text-5xl font-bold text-foreground">
-            ज्ञान सेतु लाइट
+    <div className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 lg:p-8">
+      <div className="w-full max-w-3xl">
+        <header className="text-center mb-10">
+          <h1 className="font-headline text-5xl sm:text-6xl font-extrabold text-foreground tracking-tight">
+            Gyan Setu <span className="text-primary">Lite</span>
           </h1>
-          <p className="text-muted-foreground mt-2 text-lg">
-            Your AI-powered study partner
+          <p className="text-muted-foreground mt-3 text-lg sm:text-xl max-w-xl mx-auto">
+            Your friendly AI-powered study partner for instant answers and clear chapter summaries.
           </p>
         </header>
 
         <main>
           <Tabs defaultValue="qna" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 h-12">
-              <TabsTrigger value="qna" className="h-full text-base">
+            <TabsList className="grid w-full grid-cols-2 h-14 rounded-lg p-1.5">
+              <TabsTrigger value="qna" className="h-full text-base font-semibold rounded-md">
                 <HelpCircle className="mr-2 h-5 w-5" /> Ask a Question
               </TabsTrigger>
-              <TabsTrigger value="explain" className="h-full text-base">
+              <TabsTrigger value="explain" className="h-full text-base font-semibold rounded-md">
                 <BookOpen className="mr-2 h-5 w-5" /> Chapter Explanation
               </TabsTrigger>
             </TabsList>
             <TabsContent value="qna" className="mt-6">
-              <Card>
-                <CardContent className="p-6">
+              <Card className="border-2">
+                <CardHeader>
+                  <CardTitle className="text-2xl font-bold">Ask Anything</CardTitle>
+                  <CardDescription>Get a quick, clear answer to your toughest questions.</CardDescription>
+                </CardHeader>
+                <CardContent>
                   <Form {...qnaForm}>
                     <form onSubmit={qnaForm.handleSubmit(onQnaSubmit)} className="space-y-6">
                       <FormField
@@ -143,11 +150,11 @@ export default function Home() {
                         name="question"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-lg">Your Question</FormLabel>
+                            <FormLabel className="text-base font-semibold">Your Question</FormLabel>
                             <FormControl>
                               <Textarea
-                                placeholder="e.g., What is photosynthesis?"
-                                className="min-h-[100px] text-base"
+                                placeholder="e.g., Explain Newton's First Law of Motion."
+                                className="min-h-[120px] text-base"
                                 {...field}
                               />
                             </FormControl>
@@ -155,10 +162,10 @@ export default function Home() {
                           </FormItem>
                         )}
                       />
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                         <FormField control={qnaForm.control} name="grade" render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Grade</FormLabel>
+                            <FormLabel className="font-semibold">Grade</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{GRADES.map(g => <SelectItem key={g} value={g}>Class {g}</SelectItem>)}</SelectContent>
@@ -167,7 +174,7 @@ export default function Home() {
                         )}/>
                         <FormField control={qnaForm.control} name="subject" render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Subject</FormLabel>
+                            <FormLabel className="font-semibold">Subject</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{SUBJECTS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
@@ -176,7 +183,7 @@ export default function Home() {
                         )}/>
                         <FormField control={qnaForm.control} name="board" render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Board</FormLabel>
+                            <FormLabel className="font-semibold">Board</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{BOARDS.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
@@ -185,7 +192,7 @@ export default function Home() {
                         )}/>
                         <FormField control={qnaForm.control} name="language" render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Language</FormLabel>
+                            <FormLabel className="font-semibold">Language</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{LANGUAGES.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}</SelectContent>
@@ -193,11 +200,11 @@ export default function Home() {
                           </FormItem>
                         )}/>
                       </div>
-                      <Button type="submit" className="w-full text-lg h-12" disabled={isQnaLoading}>
+                      <Button type="submit" size="lg" className="w-full text-lg h-14 font-bold" disabled={isQnaLoading}>
                         {isQnaLoading ? (
-                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                          <Loader2 className="mr-2 h-6 w-6 animate-spin" />
                         ) : (
-                          <Sparkles className="mr-2 h-5 w-5" />
+                          <Sparkles className="mr-2 h-6 w-6" />
                         )}
                         Get Answer
                       </Button>
@@ -206,27 +213,31 @@ export default function Home() {
                 </CardContent>
               </Card>
               {(isQnaLoading || qnaResult) && (
-                <Card className="mt-6">
-                  <CardHeader><CardTitle className="font-headline flex items-center">
-                    <Sparkles className="mr-2 text-primary" /> AI Generated Answer
+                <Card className="mt-6 border-2">
+                  <CardHeader><CardTitle className="font-headline flex items-center text-2xl font-bold">
+                    <Sparkles className="mr-3 h-6 w-6 text-primary" /> AI Generated Answer
                   </CardTitle></CardHeader>
-                  <CardContent>
+                  <CardContent className="pt-2">
                     {isQnaLoading ? (
-                      <div className="space-y-2">
-                        <Skeleton className="h-4 w-full" />
-                        <Skeleton className="h-4 w-full" />
-                        <Skeleton className="h-4 w-3/4" />
+                      <div className="space-y-3">
+                        <Skeleton className="h-5 w-full" />
+                        <Skeleton className="h-5 w-full" />
+                        <Skeleton className="h-5 w-4/5" />
                       </div>
                     ) : (
-                      <p className="whitespace-pre-wrap text-base">{qnaResult}</p>
+                      <p className="whitespace-pre-wrap text-base leading-relaxed">{qnaResult}</p>
                     )}
                   </CardContent>
                 </Card>
               )}
             </TabsContent>
             <TabsContent value="explain" className="mt-6">
-              <Card>
-                <CardContent className="p-6">
+              <Card className="border-2">
+                <CardHeader>
+                  <CardTitle className="text-2xl font-bold">Explain a Chapter</CardTitle>
+                  <CardDescription>Get a complete explanation of any chapter, delivered as a PDF.</CardDescription>
+                </CardHeader>
+                <CardContent>
                   <Form {...chapterForm}>
                     <form onSubmit={chapterForm.handleSubmit(onChapterSubmit)} className="space-y-6">
                        <FormField
@@ -234,57 +245,57 @@ export default function Home() {
                         name="chapterName"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-lg">Chapter Name</FormLabel>
+                            <FormLabel className="text-base font-semibold">Chapter Name</FormLabel>
                             <FormControl>
-                              <Input placeholder="e.g., The Living World" {...field} />
+                              <Input placeholder="e.g., The Fundamental Unit of Life" {...field} className="h-12 text-base" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <FormField control={chapterForm.control} name="gradeLevel" render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Grade</FormLabel>
+                            <FormLabel className="font-semibold">Grade</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className="h-12"><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{GRADES.map(g => <SelectItem key={g} value={g}>Class {g}</SelectItem>)}</SelectContent>
                             </Select>
                           </FormItem>
                         )}/>
                         <FormField control={chapterForm.control} name="subject" render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Subject</FormLabel>
+                            <FormLabel className="font-semibold">Subject</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className="h-12"><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{SUBJECTS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                             </Select>
                           </FormItem>
                         )}/>
                          <FormField control={chapterForm.control} name="board" render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Board</FormLabel>
+                            <FormLabel className="font-semibold">Board</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className="h-12"><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{BOARDS.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
                             </Select>
                           </FormItem>
                         )}/>
                       </div>
-                      <Button type="submit" className="w-full text-lg h-12" disabled={isChapterLoading}>
+                      <Button type="submit" size="lg" className="w-full text-lg h-14 font-bold" disabled={isChapterLoading}>
                         {isChapterLoading ? (
-                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                          <Loader2 className="mr-2 h-6 w-6 animate-spin" />
                         ) : (
-                          <Sparkles className="mr-2 h-5 w-5" />
+                          <BookOpen className="mr-2 h-6 w-6" />
                         )}
                         Generate Explanation PDF
                       </Button>
                     </form>
                   </Form>
                    {chapterPdfUri && (
-                     <Button asChild variant="default" className="w-full text-lg h-12 mt-4 bg-accent text-accent-foreground hover:bg-accent/90">
-                      <a href={chapterPdfUri} download={`${chapterForm.getValues("chapterName")}.pdf`}>
-                        <Download className="mr-2 h-5 w-5" />
+                     <Button asChild variant="default" size="lg" className="w-full text-lg h-14 mt-4 bg-accent text-accent-foreground hover:bg-accent/90 font-bold">
+                      <a href={chapterPdfUri} download={`${chapterForm.getValues("chapterName") || 'chapter'}.pdf`}>
+                        <Download className="mr-2 h-6 w-6" />
                         Download PDF
                       </a>
                     </Button>
