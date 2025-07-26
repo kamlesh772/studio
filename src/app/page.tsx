@@ -38,6 +38,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Auth } from "@/components/auth";
+import { cn } from "@/lib/utils";
 
 
 const qnaFormSchema = z.object({
@@ -66,6 +67,7 @@ interface QnaHistoryItem {
 
 export default function Home() {
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = React.useState("qna");
   const [qnaResult, setQnaResult] = React.useState<string | null>(null);
   const [isQnaLoading, setIsQnaLoading] = React.useState(false);
   const [qnaHistory, setQnaHistory] = React.useState<QnaHistoryItem[]>([]);
@@ -139,7 +141,7 @@ export default function Home() {
         <header className="flex justify-between items-center mb-10">
           <div className="text-left">
             <h1 className="font-headline text-5xl sm:text-6xl font-extrabold text-foreground tracking-tight">
-              Gyan Setu <span className="text-primary">Lite</span>
+              Gyan Setu <span className={cn("transition-colors", activeTab === 'qna' ? 'text-accent-qna' : 'text-accent-explain')}>Lite</span>
             </h1>
             <p className="text-muted-foreground mt-3 text-lg sm:text-xl max-w-xl">
               Your friendly AI-powered study partner for instant answers and clear chapter summaries.
@@ -149,12 +151,22 @@ export default function Home() {
         </header>
 
         <main>
-          <Tabs defaultValue="qna" className="w-full">
+          <Tabs defaultValue="qna" className="w-full" onValueChange={setActiveTab}>
             <TabsList className="grid w-full grid-cols-2 h-14 rounded-lg p-1.5 bg-muted/60">
-              <TabsTrigger value="qna" className="h-full text-base font-semibold rounded-md">
+              <TabsTrigger
+                value="qna"
+                className={cn(
+                  "h-full text-base font-semibold rounded-md transition-colors data-[state=inactive]:hover:bg-muted data-[state=active]:text-accent-qna-foreground data-[state=active]:bg-accent-qna",
+                )}
+              >
                 <HelpCircle className="mr-2 h-5 w-5" /> Ask a Question
               </TabsTrigger>
-              <TabsTrigger value="explain" className="h-full text-base font-semibold rounded-md">
+              <TabsTrigger
+                value="explain"
+                className={cn(
+                  "h-full text-base font-semibold rounded-md transition-colors data-[state=inactive]:hover:bg-muted data-[state=active]:text-accent-explain-foreground data-[state=active]:bg-accent-explain",
+                )}
+              >
                 <BookOpen className="mr-2 h-5 w-5" /> Chapter Explanation
               </TabsTrigger>
             </TabsList>
@@ -222,7 +234,7 @@ export default function Home() {
                           </FormItem>
                         )}/>
                       </div>
-                      <Button type="submit" size="lg" className="w-full text-lg h-14 font-bold" disabled={isQnaLoading}>
+                      <Button type="submit" size="lg" className="w-full text-lg h-14 font-bold bg-accent-qna text-accent-qna-foreground hover:bg-accent-qna/90" disabled={isQnaLoading}>
                         {isQnaLoading ? (
                           <Loader2 className="mr-2 h-6 w-6 animate-spin" />
                         ) : (
@@ -237,7 +249,7 @@ export default function Home() {
               {(isQnaLoading || qnaResult) && (
                 <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5">
                   <CardHeader><CardTitle className="font-headline flex items-center text-2xl font-bold">
-                    <Sparkles className="mr-3 h-6 w-6 text-primary" /> AI Generated Answer
+                    <Sparkles className="mr-3 h-6 w-6 text-accent-qna" /> AI Generated Answer
                   </CardTitle></CardHeader>
                   <CardContent className="pt-2">
                     {isQnaLoading ? (
@@ -256,7 +268,7 @@ export default function Home() {
                 <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5">
                   <CardHeader>
                     <CardTitle className="font-headline flex items-center text-2xl font-bold">
-                      <History className="mr-3 h-6 w-6 text-primary" /> History
+                      <History className="mr-3 h-6 w-6 text-accent-qna" /> History
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="pt-2">
@@ -330,7 +342,7 @@ export default function Home() {
                           </FormItem>
                         )}/>
                       </div>
-                      <Button type="submit" size="lg" className="w-full text-lg h-14 font-bold" disabled={isChapterLoading}>
+                      <Button type="submit" size="lg" className="w-full text-lg h-14 font-bold bg-accent-explain text-accent-explain-foreground hover:bg-accent-explain/90" disabled={isChapterLoading}>
                         {isChapterLoading ? (
                           <Loader2 className="mr-2 h-6 w-6 animate-spin" />
                         ) : (
