@@ -20,6 +20,12 @@ export default {
         card: {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
+          qna: 'hsl(var(--card-qna))',
+          'qna-result': 'hsl(var(--card-qna-result))',
+          explain: 'hsl(var(--card-explain))',
+          'explain-result': 'hsl(var(--card-explain-result))',
+          history: 'hsl(var(--card-history))',
+          'qna-light': 'hsl(var(--card-qna-light))',
         },
         popover: {
           DEFAULT: 'hsl(var(--popover))',

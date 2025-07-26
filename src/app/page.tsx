@@ -1,4 +1,3 @@
-
 "use client";
 
 import * as React from "react";
@@ -39,6 +38,7 @@ import {
 } from "@/components/ui/accordion";
 import { Auth } from "@/components/auth";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/logo";
 
 
 const qnaFormSchema = z.object({
@@ -139,20 +139,23 @@ export default function Home() {
     <div className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 lg:p-8">
       <div className="w-full max-w-3xl">
         <header className="flex justify-between items-center mb-10">
-          <div className="text-left">
-            <h1 className="font-headline text-5xl sm:text-6xl font-extrabold text-foreground tracking-tight">
-              Gyan Setu <span className={cn("transition-colors", activeTab === 'qna' ? 'text-accent-qna' : 'text-accent-explain')}>Lite</span>
-            </h1>
-            <p className="text-muted-foreground mt-3 text-lg sm:text-xl max-w-xl">
-              Your friendly study partner for instant answers and clear chapter summaries.
-            </p>
+          <div className="flex items-center gap-4">
+            <Logo />
+            <div className="text-left">
+              <h1 className="font-headline text-5xl sm:text-6xl font-extrabold text-foreground tracking-tight">
+                Gyan Setu <span className={cn("transition-colors", activeTab === 'qna' ? 'text-accent-qna' : 'text-accent-explain')}>Lite</span>
+              </h1>
+              <p className="text-muted-foreground mt-3 text-lg sm:text-xl max-w-xl">
+                Your friendly study partner for instant answers and clear chapter summaries.
+              </p>
+            </div>
           </div>
           <Auth />
         </header>
 
         <main>
           <Tabs defaultValue="qna" className="w-full" onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-2 h-14 rounded-lg p-1.5 bg-muted/60">
+            <TabsList className="grid w-full grid-cols-2 h-14 rounded-lg p-1.5 bg-card-qna-light">
               <TabsTrigger
                 value="qna"
                 className={cn(
@@ -171,7 +174,7 @@ export default function Home() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value="qna" className="mt-8">
-              <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-accent-qna/20">
+              <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-card-qna">
                 <CardHeader>
                   <CardTitle className="text-2xl font-bold">Ask Anything</CardTitle>
                   <CardDescription>Get a quick, clear answer to your toughest questions.</CardDescription>
@@ -247,7 +250,7 @@ export default function Home() {
                 </CardContent>
               </Card>
               {(isQnaLoading || qnaResult) && (
-                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-accent-qna/20">
+                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-card-qna-result">
                   <CardHeader><CardTitle className="font-headline flex items-center text-2xl font-bold">
                     <Sparkles className="mr-3 h-6 w-6 text-accent-qna" /> Answer
                   </CardTitle></CardHeader>
@@ -265,7 +268,7 @@ export default function Home() {
                 </Card>
               )}
                {qnaHistory.length > 0 && (
-                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-muted/70">
+                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-card-history">
                   <CardHeader>
                     <CardTitle className="font-headline flex items-center text-2xl font-bold">
                       <History className="mr-3 h-6 w-6 text-accent-qna" /> History
@@ -292,7 +295,7 @@ export default function Home() {
               )}
             </TabsContent>
             <TabsContent value="explain" className="mt-8">
-              <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-accent-explain/20">
+              <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-card-explain">
                 <CardHeader>
                   <CardTitle className="text-2xl font-bold">Explain a Chapter</CardTitle>
                   <CardDescription>Get a complete explanation of any chapter, delivered as a PDF.</CardDescription>
@@ -361,7 +364,7 @@ export default function Home() {
                     </div>
                   )}
                    {chapterPdfUri && !isChapterLoading && (
-                     <Card className="mt-6 bg-accent-explain/30">
+                     <Card className="mt-6 bg-card-explain-result">
                         <CardContent className="p-4 flex items-center justify-between">
                             <p className="font-medium text-secondary-foreground">Your PDF is ready!</p>
                             <Button asChild variant="default" className="bg-accent-explain text-accent-explain-foreground hover:bg-accent-explain/90 font-bold">
