@@ -171,7 +171,7 @@ export default function Home() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value="qna" className="mt-8">
-              <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-accent-qna/5">
+              <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-accent-qna/10">
                 <CardHeader>
                   <CardTitle className="text-2xl font-bold">Ask Anything</CardTitle>
                   <CardDescription>Get a quick, clear answer to your toughest questions.</CardDescription>
@@ -247,7 +247,7 @@ export default function Home() {
                 </CardContent>
               </Card>
               {(isQnaLoading || qnaResult) && (
-                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-accent-qna/10">
+                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-accent-qna/20">
                   <CardHeader><CardTitle className="font-headline flex items-center text-2xl font-bold">
                     <Sparkles className="mr-3 h-6 w-6 text-accent-qna" /> Answer
                   </CardTitle></CardHeader>
@@ -265,7 +265,7 @@ export default function Home() {
                 </Card>
               )}
                {qnaHistory.length > 0 && (
-                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-muted/30">
+                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-muted/50">
                   <CardHeader>
                     <CardTitle className="font-headline flex items-center text-2xl font-bold">
                       <History className="mr-3 h-6 w-6 text-accent-qna" /> History
@@ -292,7 +292,7 @@ export default function Home() {
               )}
             </TabsContent>
             <TabsContent value="explain" className="mt-8">
-              <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-accent-explain/5">
+              <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-accent-explain/10">
                 <CardHeader>
                   <CardTitle className="text-2xl font-bold">Explain a Chapter</CardTitle>
                   <CardDescription>Get a complete explanation of any chapter, delivered as a PDF.</CardDescription>
@@ -361,7 +361,7 @@ export default function Home() {
                     </div>
                   )}
                    {chapterPdfUri && !isChapterLoading && (
-                     <Card className="mt-6 bg-accent-explain/10">
+                     <Card className="mt-6 bg-accent-explain/20">
                         <CardContent className="p-4 flex items-center justify-between">
                             <p className="font-medium text-secondary-foreground">Your PDF is ready!</p>
                             <Button asChild variant="default" className="bg-accent-explain text-accent-explain-foreground hover:bg-accent-explain/90 font-bold">
