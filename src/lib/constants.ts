@@ -26,6 +26,7 @@ export const BOARDS = [
   "UP Board",
   "MP Board",
   "Bihar Board",
+  "Rajasthan Board (RBSE)",
   "State Board (Other)",
   "International Board",
 ];
