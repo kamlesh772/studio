@@ -5,7 +5,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { BookOpen, Download, HelpCircle, History, Loader2, Sparkles } from "lucide-react";
+import { BookOpen, Download, HelpCircle, History, Loader2, Sparkles, MessageSquareQuote } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -150,7 +150,7 @@ export default function Home() {
 
         <main>
           <Tabs defaultValue="qna" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 h-14 rounded-lg p-1.5">
+            <TabsList className="grid w-full grid-cols-2 h-14 rounded-lg p-1.5 bg-muted/60">
               <TabsTrigger value="qna" className="h-full text-base font-semibold rounded-md">
                 <HelpCircle className="mr-2 h-5 w-5" /> Ask a Question
               </TabsTrigger>
@@ -158,8 +158,8 @@ export default function Home() {
                 <BookOpen className="mr-2 h-5 w-5" /> Chapter Explanation
               </TabsTrigger>
             </TabsList>
-            <TabsContent value="qna" className="mt-6">
-              <Card className="border-2">
+            <TabsContent value="qna" className="mt-8">
+              <Card className="border-2 border-border/80 shadow-lg shadow-black/5">
                 <CardHeader>
                   <CardTitle className="text-2xl font-bold">Ask Anything</CardTitle>
                   <CardDescription>Get a quick, clear answer to your toughest questions.</CardDescription>
@@ -235,13 +235,13 @@ export default function Home() {
                 </CardContent>
               </Card>
               {(isQnaLoading || qnaResult) && (
-                <Card className="mt-6 border-2">
+                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5">
                   <CardHeader><CardTitle className="font-headline flex items-center text-2xl font-bold">
                     <Sparkles className="mr-3 h-6 w-6 text-primary" /> AI Generated Answer
                   </CardTitle></CardHeader>
                   <CardContent className="pt-2">
                     {isQnaLoading ? (
-                      <div className="space-y-3">
+                      <div className="space-y-3 pt-2">
                         <Skeleton className="h-5 w-full" />
                         <Skeleton className="h-5 w-full" />
                         <Skeleton className="h-5 w-4/5" />
@@ -253,7 +253,7 @@ export default function Home() {
                 </Card>
               )}
                {qnaHistory.length > 0 && (
-                <Card className="mt-6 border-2">
+                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5">
                   <CardHeader>
                     <CardTitle className="font-headline flex items-center text-2xl font-bold">
                       <History className="mr-3 h-6 w-6 text-primary" /> History
@@ -263,12 +263,13 @@ export default function Home() {
                     <Accordion type="single" collapsible className="w-full">
                       {qnaHistory.map((item, index) => (
                         <AccordionItem value={`item-${index}`} key={index}>
-                          <AccordionTrigger className="text-left hover:no-underline">
-                            <p className="truncate">
+                          <AccordionTrigger className="text-left hover:no-underline text-base font-medium">
+                            <p className="truncate flex items-center">
+                              <MessageSquareQuote className="mr-3 h-5 w-5 shrink-0 text-muted-foreground" />
                               {item.question}
                             </p>
                           </AccordionTrigger>
-                          <AccordionContent className="whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">
+                          <AccordionContent className="whitespace-pre-wrap text-base leading-relaxed text-muted-foreground pl-10">
                             {item.answer}
                           </AccordionContent>
                         </AccordionItem>
@@ -278,8 +279,8 @@ export default function Home() {
                 </Card>
               )}
             </TabsContent>
-            <TabsContent value="explain" className="mt-6">
-              <Card className="border-2">
+            <TabsContent value="explain" className="mt-8">
+              <Card className="border-2 border-border/80 shadow-lg shadow-black/5">
                 <CardHeader>
                   <CardTitle className="text-2xl font-bold">Explain a Chapter</CardTitle>
                   <CardDescription>Get a complete explanation of any chapter, delivered as a PDF.</CardDescription>
