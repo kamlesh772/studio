@@ -41,6 +41,14 @@ export default {
           DEFAULT: 'hsl(var(--accent))',
           foreground: 'hsl(var(--accent-foreground))',
         },
+        'accent-qna': {
+          DEFAULT: 'hsl(var(--accent-qna))',
+          foreground: 'hsl(var(--accent-qna-foreground))',
+        },
+        'accent-explain': {
+          DEFAULT: 'hsl(var(--accent-explain))',
+          foreground: 'hsl(var(--accent-explain-foreground))',
+        },
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
