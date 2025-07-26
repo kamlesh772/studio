@@ -4,7 +4,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { BookOpen, Download, HelpCircle, Loader2, Sparkles } from "lucide-react";
+import { BookOpen, Download, HelpCircle, History, Loader2, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,6 +30,13 @@ import { useToast } from "@/hooks/use-toast";
 import { handleChapterExplanationSubmit, handleQuestionSubmit } from "./actions";
 import { BOARDS, GRADES, LANGUAGES, SUBJECTS } from "@/lib/constants";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+
 
 const qnaFormSchema = z.object({
   question: z.string().min(10, "Please ask a more detailed question."),
@@ -50,10 +57,16 @@ const chapterFormSchema = z.object({
 
 type ChapterFormValues = z.infer<typeof chapterFormSchema>;
 
+interface QnaHistoryItem {
+  question: string;
+  answer: string;
+}
+
 export default function Home() {
   const { toast } = useToast();
   const [qnaResult, setQnaResult] = React.useState<string | null>(null);
   const [isQnaLoading, setIsQnaLoading] = React.useState(false);
+  const [qnaHistory, setQnaHistory] = React.useState<QnaHistoryItem[]>([]);
   
   const [chapterPdfUri, setChapterPdfUri] = React.useState<string | null>(null);
   const [isChapterLoading, setIsChapterLoading] = React.useState(false);
@@ -85,6 +98,10 @@ export default function Home() {
     const result = await handleQuestionSubmit(data);
     if (result.success && result.data) {
       setQnaResult(result.data.answer);
+      setQnaHistory((prevHistory) => [
+        { question: data.question, answer: result.data!.answer },
+        ...prevHistory,
+      ]);
     } else {
       toast({
         variant: "destructive",
@@ -227,6 +244,31 @@ export default function Home() {
                     ) : (
                       <p className="whitespace-pre-wrap text-base leading-relaxed">{qnaResult}</p>
                     )}
+                  </CardContent>
+                </Card>
+              )}
+               {qnaHistory.length > 0 && (
+                <Card className="mt-6 border-2">
+                  <CardHeader>
+                    <CardTitle className="font-headline flex items-center text-2xl font-bold">
+                      <History className="mr-3 h-6 w-6 text-primary" /> History
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="pt-2">
+                    <Accordion type="single" collapsible className="w-full">
+                      {qnaHistory.map((item, index) => (
+                        <AccordionItem value={`item-${index}`} key={index}>
+                          <AccordionTrigger className="text-left hover:no-underline">
+                            <p className="truncate">
+                              {item.question}
+                            </p>
+                          </AccordionTrigger>
+                          <AccordionContent className="whitespace-pre-wrap text-base leading-relaxed text-muted-foreground">
+                            {item.answer}
+                          </AccordionContent>
+                        </AccordionItem>
+                      ))}
+                    </Accordion>
                   </CardContent>
                 </Card>
               )}
