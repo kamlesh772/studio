@@ -144,7 +144,7 @@ export default function Home() {
               Gyan Setu <span className={cn("transition-colors", activeTab === 'qna' ? 'text-accent-qna' : 'text-accent-explain')}>Lite</span>
             </h1>
             <p className="text-muted-foreground mt-3 text-lg sm:text-xl max-w-xl">
-              Your friendly AI-powered study partner for instant answers and clear chapter summaries.
+              Your friendly study partner for instant answers and clear chapter summaries.
             </p>
           </div>
           <Auth />
