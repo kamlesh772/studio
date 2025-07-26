@@ -247,16 +247,16 @@ export default function Home() {
                 </CardContent>
               </Card>
               {(isQnaLoading || qnaResult) && (
-                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5">
+                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-secondary">
                   <CardHeader><CardTitle className="font-headline flex items-center text-2xl font-bold">
                     <Sparkles className="mr-3 h-6 w-6 text-accent-qna" /> Answer
                   </CardTitle></CardHeader>
                   <CardContent className="pt-2">
                     {isQnaLoading ? (
                       <div className="space-y-3 pt-2">
-                        <Skeleton className="h-5 w-full" />
-                        <Skeleton className="h-5 w-full" />
-                        <Skeleton className="h-5 w-4/5" />
+                        <Skeleton className="h-5 w-full bg-background/50" />
+                        <Skeleton className="h-5 w-full bg-background/50" />
+                        <Skeleton className="h-5 w-4/5 bg-background/50" />
                       </div>
                     ) : (
                       <p className="whitespace-pre-wrap text-base leading-relaxed">{qnaResult}</p>
@@ -265,7 +265,7 @@ export default function Home() {
                 </Card>
               )}
                {qnaHistory.length > 0 && (
-                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5">
+                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-muted/50">
                   <CardHeader>
                     <CardTitle className="font-headline flex items-center text-2xl font-bold">
                       <History className="mr-3 h-6 w-6 text-accent-qna" /> History
@@ -352,13 +352,26 @@ export default function Home() {
                       </Button>
                     </form>
                   </Form>
-                   {chapterPdfUri && (
-                     <Button asChild variant="default" size="lg" className="w-full text-lg h-14 mt-4 bg-accent text-accent-foreground hover:bg-accent/90 font-bold">
-                      <a href={chapterPdfUri} download={`${chapterForm.getValues("chapterName") || 'chapter'}.pdf`}>
-                        <Download className="mr-2 h-6 w-6" />
-                        Download PDF
-                      </a>
-                    </Button>
+                  {isChapterLoading && (
+                     <div className="w-full text-center mt-6">
+                      <p className="text-muted-foreground flex items-center justify-center">
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> 
+                        Generating your PDF, please wait a moment...
+                      </p>
+                    </div>
+                  )}
+                   {chapterPdfUri && !isChapterLoading && (
+                     <Card className="mt-6 bg-secondary">
+                        <CardContent className="p-4 flex items-center justify-between">
+                            <p className="font-medium text-secondary-foreground">Your PDF is ready!</p>
+                            <Button asChild variant="default" className="bg-accent text-accent-foreground hover:bg-accent/90 font-bold">
+                                <a href={chapterPdfUri} download={`${chapterForm.getValues("chapterName") || 'chapter'}.pdf`}>
+                                <Download className="mr-2 h-5 w-5" />
+                                Download
+                                </a>
+                            </Button>
+                        </CardContent>
+                     </Card>
                   )}
                 </CardContent>
               </Card>
