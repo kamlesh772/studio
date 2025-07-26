@@ -249,7 +249,7 @@ export default function Home() {
               {(isQnaLoading || qnaResult) && (
                 <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5">
                   <CardHeader><CardTitle className="font-headline flex items-center text-2xl font-bold">
-                    <Sparkles className="mr-3 h-6 w-6 text-accent-qna" /> AI Generated Answer
+                    <Sparkles className="mr-3 h-6 w-6 text-accent-qna" /> Answer
                   </CardTitle></CardHeader>
                   <CardContent className="pt-2">
                     {isQnaLoading ? (
