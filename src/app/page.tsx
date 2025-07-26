@@ -171,7 +171,7 @@ export default function Home() {
               </TabsTrigger>
             </TabsList>
             <TabsContent value="qna" className="mt-8">
-              <Card className="border-2 border-border/80 shadow-lg shadow-black/5">
+              <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-accent-qna/5">
                 <CardHeader>
                   <CardTitle className="text-2xl font-bold">Ask Anything</CardTitle>
                   <CardDescription>Get a quick, clear answer to your toughest questions.</CardDescription>
@@ -188,7 +188,7 @@ export default function Home() {
                             <FormControl>
                               <Textarea
                                 placeholder="e.g., Explain Newton's First Law of Motion."
-                                className="min-h-[120px] text-base"
+                                className="min-h-[120px] text-base bg-background"
                                 {...field}
                               />
                             </FormControl>
@@ -201,7 +201,7 @@ export default function Home() {
                           <FormItem>
                             <FormLabel className="font-semibold">Grade</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className="bg-background"><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{GRADES.map(g => <SelectItem key={g} value={g}>Class {g}</SelectItem>)}</SelectContent>
                             </Select>
                           </FormItem>
@@ -210,7 +210,7 @@ export default function Home() {
                           <FormItem>
                             <FormLabel className="font-semibold">Subject</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className="bg-background"><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{SUBJECTS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                             </Select>
                           </FormItem>
@@ -219,7 +219,7 @@ export default function Home() {
                           <FormItem>
                             <FormLabel className="font-semibold">Board</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className="bg-background"><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{BOARDS.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
                             </Select>
                           </FormItem>
@@ -228,7 +228,7 @@ export default function Home() {
                           <FormItem>
                             <FormLabel className="font-semibold">Language</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl><SelectTrigger><SelectValue /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className="bg-background"><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{LANGUAGES.map(l => <SelectItem key={l} value={l}>{l}</SelectItem>)}</SelectContent>
                             </Select>
                           </FormItem>
@@ -247,7 +247,7 @@ export default function Home() {
                 </CardContent>
               </Card>
               {(isQnaLoading || qnaResult) && (
-                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-secondary">
+                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-accent-qna/10">
                   <CardHeader><CardTitle className="font-headline flex items-center text-2xl font-bold">
                     <Sparkles className="mr-3 h-6 w-6 text-accent-qna" /> Answer
                   </CardTitle></CardHeader>
@@ -265,7 +265,7 @@ export default function Home() {
                 </Card>
               )}
                {qnaHistory.length > 0 && (
-                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-muted/50">
+                <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-muted/30">
                   <CardHeader>
                     <CardTitle className="font-headline flex items-center text-2xl font-bold">
                       <History className="mr-3 h-6 w-6 text-accent-qna" /> History
@@ -292,7 +292,7 @@ export default function Home() {
               )}
             </TabsContent>
             <TabsContent value="explain" className="mt-8">
-              <Card className="border-2 border-border/80 shadow-lg shadow-black/5">
+              <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-accent-explain/5">
                 <CardHeader>
                   <CardTitle className="text-2xl font-bold">Explain a Chapter</CardTitle>
                   <CardDescription>Get a complete explanation of any chapter, delivered as a PDF.</CardDescription>
@@ -307,7 +307,7 @@ export default function Home() {
                           <FormItem>
                             <FormLabel className="text-base font-semibold">Chapter Name</FormLabel>
                             <FormControl>
-                              <Input placeholder="e.g., The Fundamental Unit of Life" {...field} className="h-12 text-base" />
+                              <Input placeholder="e.g., The Fundamental Unit of Life" {...field} className="h-12 text-base bg-background" />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -318,7 +318,7 @@ export default function Home() {
                           <FormItem>
                             <FormLabel className="font-semibold">Grade</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl><SelectTrigger className="h-12"><SelectValue /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className="h-12 bg-background"><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{GRADES.map(g => <SelectItem key={g} value={g}>Class {g}</SelectItem>)}</SelectContent>
                             </Select>
                           </FormItem>
@@ -327,7 +327,7 @@ export default function Home() {
                           <FormItem>
                             <FormLabel className="font-semibold">Subject</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl><SelectTrigger className="h-12"><SelectValue /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className="h-12 bg-background"><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{SUBJECTS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
                             </Select>
                           </FormItem>
@@ -336,7 +336,7 @@ export default function Home() {
                           <FormItem>
                             <FormLabel className="font-semibold">Board</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl><SelectTrigger className="h-12"><SelectValue /></SelectTrigger></FormControl>
+                              <FormControl><SelectTrigger className="h-12 bg-background"><SelectValue /></SelectTrigger></FormControl>
                               <SelectContent>{BOARDS.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
                             </Select>
                           </FormItem>
@@ -361,10 +361,10 @@ export default function Home() {
                     </div>
                   )}
                    {chapterPdfUri && !isChapterLoading && (
-                     <Card className="mt-6 bg-secondary">
+                     <Card className="mt-6 bg-accent-explain/10">
                         <CardContent className="p-4 flex items-center justify-between">
                             <p className="font-medium text-secondary-foreground">Your PDF is ready!</p>
-                            <Button asChild variant="default" className="bg-accent text-accent-foreground hover:bg-accent/90 font-bold">
+                            <Button asChild variant="default" className="bg-accent-explain text-accent-explain-foreground hover:bg-accent-explain/90 font-bold">
                                 <a href={chapterPdfUri} download={`${chapterForm.getValues("chapterName") || 'chapter'}.pdf`}>
                                 <Download className="mr-2 h-5 w-5" />
                                 Download
