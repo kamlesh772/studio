@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -36,6 +37,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Auth } from "@/components/auth";
 
 
 const qnaFormSchema = z.object({
@@ -134,13 +136,16 @@ export default function Home() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 lg:p-8">
       <div className="w-full max-w-3xl">
-        <header className="text-center mb-10">
-          <h1 className="font-headline text-5xl sm:text-6xl font-extrabold text-foreground tracking-tight">
-            Gyan Setu <span className="text-primary">Lite</span>
-          </h1>
-          <p className="text-muted-foreground mt-3 text-lg sm:text-xl max-w-xl mx-auto">
-            Your friendly AI-powered study partner for instant answers and clear chapter summaries.
-          </p>
+        <header className="flex justify-between items-center mb-10">
+          <div className="text-left">
+            <h1 className="font-headline text-5xl sm:text-6xl font-extrabold text-foreground tracking-tight">
+              Gyan Setu <span className="text-primary">Lite</span>
+            </h1>
+            <p className="text-muted-foreground mt-3 text-lg sm:text-xl max-w-xl">
+              Your friendly AI-powered study partner for instant answers and clear chapter summaries.
+            </p>
+          </div>
+          <Auth />
         </header>
 
         <main>
