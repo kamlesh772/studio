@@ -34,7 +34,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Auth } from "@/components/auth";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
 
@@ -106,7 +105,6 @@ export default function Home() {
               </p>
             </div>
           </div>
-          <Auth />
         </header>
 
         <main>
@@ -234,5 +232,3 @@ export default function Home() {
     </div>
   );
 }
-
-    
