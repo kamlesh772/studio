@@ -4,7 +4,8 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { HelpCircle, History, Loader2, Sparkles, MessageSquareQuote } from "lucide-react";
+import { HelpCircle, History, Loader2, Sparkles, MessageSquareQuote, Image as ImageIcon } from "lucide-react";
+import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,7 +26,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { handleQuestionSubmit } from "./actions";
+import { handleQuestionSubmit, handleImageGenerationSubmit } from "./actions";
 import { BOARDS, GRADES, LANGUAGES, SUBJECTS } from "@/lib/constants";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -36,6 +37,7 @@ import {
 } from "@/components/ui/accordion";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
+import { Input } from "@/components/ui/input";
 
 
 const qnaFormSchema = z.object({
@@ -48,6 +50,13 @@ const qnaFormSchema = z.object({
 
 type QnaFormValues = z.infer<typeof qnaFormSchema>;
 
+const imageFormSchema = z.object({
+    prompt: z.string().min(5, "Please provide a more detailed prompt."),
+});
+
+type ImageFormValues = z.infer<typeof imageFormSchema>;
+
+
 interface QnaHistoryItem {
   question: string;
   answer: string;
@@ -58,6 +67,9 @@ export default function Home() {
   const [qnaResult, setQnaResult] = React.useState<string | null>(null);
   const [isQnaLoading, setIsQnaLoading] = React.useState(false);
   const [qnaHistory, setQnaHistory] = React.useState<QnaHistoryItem[]>([]);
+
+  const [imageResult, setImageResult] = React.useState<string | null>(null);
+  const [isImageLoading, setIsImageLoading] = React.useState(false);
   
   const qnaForm = useForm<QnaFormValues>({
     resolver: zodResolver(qnaFormSchema),
@@ -67,6 +79,13 @@ export default function Home() {
       board: "CBSE",
       subject: "Science",
       grade: "10",
+    },
+  });
+
+  const imageForm = useForm<ImageFormValues>({
+    resolver: zodResolver(imageFormSchema),
+    defaultValues: {
+      prompt: "",
     },
   });
 
@@ -90,6 +109,22 @@ export default function Home() {
     setIsQnaLoading(false);
   };
 
+  const onImageSubmit = async (data: ImageFormValues) => {
+    setIsImageLoading(true);
+    setImageResult(null);
+    const result = await handleImageGenerationSubmit(data);
+    if (result.success && result.data) {
+      setImageResult(result.data.imageUrl);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: result.error || "An unexpected error occurred.",
+      });
+    }
+    setIsImageLoading(false);
+  };
+
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 lg:p-8">
       <div className="w-full max-w-3xl">
@@ -107,7 +142,7 @@ export default function Home() {
           </div>
         </header>
 
-        <main>
+        <main className="space-y-8">
             <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-card-qna">
               <CardHeader>
                 <CardTitle className="text-2xl font-bold flex items-center"><HelpCircle className="mr-3 h-7 w-7 text-accent-qna"/>Ask Anything</CardTitle>
@@ -183,8 +218,9 @@ export default function Home() {
                 </Form>
               </CardContent>
             </Card>
+
             {(isQnaLoading || qnaResult) && (
-              <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-card-qna-result">
+              <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-card-qna-result">
                 <CardHeader><CardTitle className="font-headline flex items-center text-2xl font-bold">
                   <Sparkles className="mr-3 h-6 w-6 text-accent-qna" /> Answer
                 </CardTitle></CardHeader>
@@ -201,6 +237,63 @@ export default function Home() {
                 </CardContent>
               </Card>
             )}
+
+            <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-card-explain">
+              <CardHeader>
+                <CardTitle className="text-2xl font-bold flex items-center"><ImageIcon className="mr-3 h-7 w-7 text-accent"/>Generate Image</CardTitle>
+                <CardDescription>Create a visual representation from your text description.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Form {...imageForm}>
+                  <form onSubmit={imageForm.handleSubmit(onImageSubmit)} className="space-y-6">
+                    <FormField
+                      control={imageForm.control}
+                      name="prompt"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-base font-semibold">Image Prompt</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="e.g., A detailed diagram of a plant cell with labels"
+                              className="text-base bg-background/80 h-14"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <Button type="submit" size="lg" className="w-full text-lg h-14 font-bold" disabled={isImageLoading}>
+                      {isImageLoading ? (
+                        <Loader2 className="mr-2 h-6 w-6 animate-spin" />
+                      ) : (
+                        <Sparkles className="mr-2 h-6 w-6" />
+                      )}
+                      Generate Image
+                    </Button>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+
+            {(isImageLoading || imageResult) && (
+              <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-card-explain-result">
+                <CardHeader><CardTitle className="font-headline flex items-center text-2xl font-bold">
+                  <Sparkles className="mr-3 h-6 w-6 text-accent" /> Generated Image
+                </CardTitle></CardHeader>
+                <CardContent className="pt-2 flex items-center justify-center">
+                  {isImageLoading ? (
+                    <div className="w-full aspect-video flex items-center justify-center">
+                        <Loader2 className="h-12 w-12 animate-spin text-accent" />
+                    </div>
+                  ) : (
+                    imageResult && <Image src={imageResult} alt="Generated image" width={512} height={512} className="rounded-lg border-2 border-border" />
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
+
              {qnaHistory.length > 0 && (
               <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-card-history">
                 <CardHeader>

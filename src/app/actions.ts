@@ -3,6 +3,8 @@
 import { z } from "zod";
 import { answerQuestion } from "@/ai/flows/answer-question";
 import type { AnswerQuestionOutput } from "@/ai/flows/answer-question";
+import { generateImage } from "@/ai/flows/generate-image";
+import type { GenerateImageOutput } from "@/ai/flows/generate-image";
 
 type ActionResult<T> = {
   success: boolean;
@@ -38,4 +40,27 @@ export async function handleQuestionSubmit(
   }
 }
 
+const imageSchema = z.object({
+    prompt: z.string().min(1),
+});
+
+export async function handleImageGenerationSubmit(
+    data: unknown
+): Promise<ActionResult<GenerateImageOutput>> {
+    const parsed = imageSchema.safeParse(data);
+    if (!parsed.success) {
+        return { success: false, error: "Invalid input." };
+    }
+
+    try {
+        const result = await generateImage(parsed.data);
+        return { success: true, data: result };
+    } catch (e) {
+        console.error(e);
+        return {
+            success: false,
+            error: e instanceof Error ? e.message : "An unknown error occurred.",
+        };
+    }
+}
     
