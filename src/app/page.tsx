@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -38,6 +39,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
 import { Input } from "@/components/ui/input";
+import { Auth } from "@/components/auth";
 
 
 const qnaFormSchema = z.object({
@@ -140,6 +142,7 @@ export default function Home() {
               </p>
             </div>
           </div>
+          <Auth />
         </header>
 
         <main className="space-y-8">
