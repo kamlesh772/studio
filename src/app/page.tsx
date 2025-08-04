@@ -4,7 +4,7 @@ import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { HelpCircle, History, Loader2, Sparkles, MessageSquareQuote, Image as ImageIcon, BookOpen, FileDown } from "lucide-react";
+import { HelpCircle, History, Loader2, Sparkles, MessageSquareQuote, Image as ImageIcon, BookOpen, FileDown, Heart } from "lucide-react";
 import Image from "next/image";
 import jsPDF from "jspdf";
 
@@ -39,6 +39,7 @@ import {
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/logo";
 import { Input } from "@/components/ui/input";
+import { useAuth } from "@/hooks/use-auth";
 import { Auth } from "@/components/auth";
 
 
@@ -73,7 +74,10 @@ interface QnaHistoryItem {
   answer: string;
 }
 
+declare const Razorpay: any;
+
 export default function Home() {
+  const { user } = useAuth();
   const { toast } = useToast();
   const [qnaResult, setQnaResult] = React.useState<string | null>(null);
   const [isQnaLoading, setIsQnaLoading] = React.useState(false);
@@ -182,6 +186,45 @@ export default function Home() {
     doc.text(splitText, 15, 35);
     
     doc.save(`${explanationTopicRef.current.replace(/ /g, "_")}.pdf`);
+  };
+
+  const handlePayment = () => {
+    if (!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Razorpay Key ID is not configured.",
+      });
+      return;
+    }
+
+    const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: "10000", // amount in the smallest currency unit (10000 paisa = 100 INR)
+        currency: "INR",
+        name: "Gyan Setu Lite",
+        description: "Donation to support the platform",
+        image: "https://placehold.co/128x128.png", // Replace with your logo
+        handler: function (response: any){
+            toast({
+              title: "Payment Successful",
+              description: `Payment ID: ${response.razorpay_payment_id}`,
+            })
+        },
+        prefill: {
+            name: user?.displayName || "",
+            email: user?.email || "",
+            contact: ""
+        },
+        notes: {
+            address: "Gyan Setu Lite Donation"
+        },
+        theme: {
+            color: "#3399cc"
+        }
+    };
+    const rzp = new Razorpay(options);
+    rzp.open();
   };
 
   return (
@@ -451,6 +494,19 @@ export default function Home() {
                 </CardContent>
               </Card>
             )}
+
+            <Card className="border-2 border-border/80 shadow-lg shadow-black/5">
+                <CardHeader>
+                    <CardTitle className="text-2xl font-bold flex items-center"><Heart className="mr-3 h-7 w-7 text-red-500"/>Support Us</CardTitle>
+                    <CardDescription>If you find this platform helpful, please consider supporting us with a small donation.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button onClick={handlePayment} size="lg" className="w-full text-lg h-14 font-bold bg-red-500 text-white hover:bg-red-600">
+                        <Heart className="mr-2 h-6 w-6" />
+                        Donate ₹100
+                    </Button>
+                </CardContent>
+            </Card>
 
 
              {qnaHistory.length > 0 && (
