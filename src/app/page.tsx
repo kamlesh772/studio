@@ -1,12 +1,12 @@
-
 "use client";
 
 import * as React from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { HelpCircle, History, Loader2, Sparkles, MessageSquareQuote, Image as ImageIcon } from "lucide-react";
+import { HelpCircle, History, Loader2, Sparkles, MessageSquareQuote, Image as ImageIcon, BookOpen, FileDown } from "lucide-react";
 import Image from "next/image";
+import jsPDF from "jspdf";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { handleQuestionSubmit, handleImageGenerationSubmit } from "./actions";
+import { handleQuestionSubmit, handleImageGenerationSubmit, handleExplanationSubmit } from "./actions";
 import { BOARDS, GRADES, LANGUAGES, SUBJECTS } from "@/lib/constants";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -58,6 +58,15 @@ const imageFormSchema = z.object({
 
 type ImageFormValues = z.infer<typeof imageFormSchema>;
 
+const explanationFormSchema = z.object({
+  topic: z.string().min(3, "Please enter a topic."),
+  board: z.string(),
+  subject: z.string(),
+  grade: z.string(),
+});
+
+type ExplanationFormValues = z.infer<typeof explanationFormSchema>;
+
 
 interface QnaHistoryItem {
   question: string;
@@ -72,6 +81,10 @@ export default function Home() {
 
   const [imageResult, setImageResult] = React.useState<string | null>(null);
   const [isImageLoading, setIsImageLoading] = React.useState(false);
+
+  const [explanationResult, setExplanationResult] = React.useState<string | null>(null);
+  const [isExplanationLoading, setIsExplanationLoading] = React.useState(false);
+  const explanationTopicRef = React.useRef<string>("");
   
   const qnaForm = useForm<QnaFormValues>({
     resolver: zodResolver(qnaFormSchema),
@@ -88,6 +101,16 @@ export default function Home() {
     resolver: zodResolver(imageFormSchema),
     defaultValues: {
       prompt: "",
+    },
+  });
+
+  const explanationForm = useForm<ExplanationFormValues>({
+    resolver: zodResolver(explanationFormSchema),
+    defaultValues: {
+      topic: "",
+      board: "CBSE",
+      subject: "Science",
+      grade: "10",
     },
   });
 
@@ -125,6 +148,40 @@ export default function Home() {
       });
     }
     setIsImageLoading(false);
+  };
+
+  const onExplanationSubmit = async (data: ExplanationFormValues) => {
+    setIsExplanationLoading(true);
+    setExplanationResult(null);
+    explanationTopicRef.current = data.topic;
+    const result = await handleExplanationSubmit(data);
+    if (result.success && result.data) {
+      setExplanationResult(result.data.explanation);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: result.error || "An unexpected error occurred.",
+      });
+    }
+    setIsExplanationLoading(false);
+  };
+
+  const handleDownloadPdf = () => {
+    if (!explanationResult) return;
+    const doc = new jsPDF();
+    
+    doc.setFont("Helvetica", "bold");
+    doc.setFontSize(22);
+    doc.text(explanationTopicRef.current, 105, 20, { align: "center" });
+
+    doc.setFont("Helvetica", "normal");
+    doc.setFontSize(12);
+
+    const splitText = doc.splitTextToSize(explanationResult, 180);
+    doc.text(splitText, 15, 35);
+    
+    doc.save(`${explanationTopicRef.current.replace(/ /g, "_")}.pdf`);
   };
 
   return (
@@ -240,6 +297,105 @@ export default function Home() {
                 </CardContent>
               </Card>
             )}
+
+            <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-card-explain">
+              <CardHeader>
+                <CardTitle className="text-2xl font-bold flex items-center"><BookOpen className="mr-3 h-7 w-7 text-accent-explain"/>Explain a Chapter</CardTitle>
+                <CardDescription>Get a detailed explanation of any topic, ready to download.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Form {...explanationForm}>
+                  <form onSubmit={explanationForm.handleSubmit(onExplanationSubmit)} className="space-y-6">
+                    <FormField
+                      control={explanationForm.control}
+                      name="topic"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-base font-semibold">Topic or Chapter Name</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="e.g., Photosynthesis, The Mughal Empire"
+                              className="text-base bg-background/80 h-14"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                      <FormField control={explanationForm.control} name="grade" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="font-semibold">Grade</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl><SelectTrigger className="bg-background/80"><SelectValue /></SelectTrigger></FormControl>
+                            <SelectContent>{GRADES.map(g => <SelectItem key={g} value={g}>Class {g}</SelectItem>)}</SelectContent>
+                          </Select>
+                        </FormItem>
+                      )}/>
+                      <FormField control={explanationForm.control} name="subject" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="font-semibold">Subject</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl><SelectTrigger className="bg-background/80"><SelectValue /></SelectTrigger></FormControl>
+                            <SelectContent>{SUBJECTS.map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}</SelectContent>
+                          </Select>
+                        </FormItem>
+                      )}/>
+                      <FormField control={explanationForm.control} name="board" render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="font-semibold">Board</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl><SelectTrigger className="bg-background/80"><SelectValue /></SelectTrigger></FormControl>
+                            <SelectContent>{BOARDS.map(b => <SelectItem key={b} value={b}>{b}</SelectItem>)}</SelectContent>
+                          </Select>
+                        </FormItem>
+                      )}/>
+                    </div>
+                    <Button type="submit" size="lg" className="w-full text-lg h-14 font-bold bg-accent-explain text-accent-explain-foreground hover:bg-accent-explain/90" disabled={isExplanationLoading}>
+                      {isExplanationLoading ? (
+                        <Loader2 className="mr-2 h-6 w-6 animate-spin" />
+                      ) : (
+                        <Sparkles className="mr-2 h-6 w-6" />
+                      )}
+                      Get Explanation
+                    </Button>
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
+
+            {(isExplanationLoading || explanationResult) && (
+              <Card className="mt-8 border-2 border-border/80 shadow-lg shadow-black/5 bg-card-explain-result">
+                <CardHeader>
+                  <div className="flex justify-between items-center">
+                    <CardTitle className="font-headline flex items-center text-2xl font-bold">
+                      <Sparkles className="mr-3 h-6 w-6 text-accent-explain" /> Explanation
+                    </CardTitle>
+                    {!isExplanationLoading && explanationResult && (
+                      <Button onClick={handleDownloadPdf} variant="outline" size="sm">
+                        <FileDown className="mr-2 h-4 w-4" />
+                        Download PDF
+                      </Button>
+                    )}
+                  </div>
+                </CardHeader>
+                <CardContent className="pt-2">
+                  {isExplanationLoading ? (
+                    <div className="space-y-3 pt-2">
+                      <Skeleton className="h-5 w-full bg-background/50" />
+                      <Skeleton className="h-5 w-full bg-background/50" />
+                      <Skeleton className="h-5 w-4/5 bg-background/50" />
+                       <Skeleton className="h-5 w-full bg-background/50" />
+                      <Skeleton className="h-5 w-2/3 bg-background/50" />
+                    </div>
+                  ) : (
+                    <p className="whitespace-pre-wrap text-base leading-relaxed">{explanationResult}</p>
+                  )}
+                </CardContent>
+              </Card>
+            )}
+
 
             <Card className="border-2 border-border/80 shadow-lg shadow-black/5 bg-card-explain">
               <CardHeader>
